@@ -1,0 +1,20 @@
+# Local settings and runtime state
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.sqlite*
+*.db
+*.db-shm
+*.db-wal
+*.log
+
+# Local competition submission and model archives
+/submission.json
+/ai_log/
+/eval_outputs/
+/stats_snapshots/
+/checker_report_*.json
