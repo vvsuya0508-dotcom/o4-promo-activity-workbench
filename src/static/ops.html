@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>活动运营台 | O4</title>
+  <link rel="stylesheet" href="/static/ops.css">
+  <script src="/static/ops.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#config"><span class="brand-mark" aria-hidden="true">O4</span>跨境活动运营台</a>
+    <span class="environment">本地环境</span>
+    <div class="topbar-actions">
+      <details class="model-settings">
+        <summary><span id="llmStatusBadge" class="badge badge-neutral">检查模型</span></summary>
+        <div class="model-popover card">
+          <label for="sessionApiKey">本次会话的模型密钥</label>
+          <input id="sessionApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="可选，仅保存在页面内存">
+        </div>
+      </details>
+      <button class="btn btn-small" id="refreshOpsBtn" type="button">刷新数据</button>
+    </div>
+  </header>
+  <aside class="sidebar">
+    <nav class="section-nav" aria-label="运营导航">
+      <a href="#config" aria-current="page">活动配置</a>
+      <a href="#reuse">活动复用</a>
+      <a href="#stats">线上统计</a>
+      <a href="#audit">上线核对</a>
+    </nav>
+    <a class="consumer-link" href="/" target="_blank" rel="noopener">打开默认消费者页 <span aria-hidden="true">↗</span></a>
+  </aside>
+
+  <main class="main">
+    <div id="notice" class="notice" role="status" hidden></div>
+
+    <section id="listView" aria-labelledby="listTitle">
+      <div class="page-heading">
+        <div><h1 id="listTitle" tabindex="-1">活动配置</h1><p id="listSubtitle" class="muted">找到需要操作的活动，管理配置和生效状态。</p></div>
+        <a class="btn btn-primary" id="newLink" href="#config/new">新建活动</a>
+      </div>
+      <div class="card">
+        <form id="filters" class="filters" role="search" aria-label="筛选活动">
+          <div class="search-field"><label for="keyword">搜索</label><input id="keyword" type="search" placeholder="活动名称或 ID"></div>
+          <div><label for="regionFilter">站点</label><select id="regionFilter"></select></div>
+          <div><label for="statusFilter">状态</label><select id="statusFilter">
+            <option value="">全部状态</option><option value="live">进行中</option><option value="scheduled">待开始</option>
+            <option value="draft">草稿</option><option value="offline">已下线</option><option value="ended">已结束</option>
+          </select></div>
+          <button class="btn" id="clearFilters" type="button">清除筛选</button>
+        </form>
+        <div id="activityRows" aria-live="polite"><p class="empty">正在载入活动…</p></div>
+        <div class="table-footer">
+          <span id="resultCount" class="muted"></span>
+          <div class="pagination">
+            <button class="btn btn-small" id="prevPage" type="button">上一页</button>
+            <span id="pageNumber" class="muted"></span>
+            <button class="btn btn-small" id="nextPage" type="button">下一页</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="editView" aria-labelledby="editTitle" hidden>
+      <a href="#config" class="back-link">← 返回活动配置</a>
+      <div class="page-heading">
+        <div><h1 id="editTitle" tabindex="-1">新建活动</h1><div id="editStatus" class="heading-meta"></div></div>
+        <div class="actions">
+          <button class="btn btn-small" id="previewPlayBtn" type="button" disabled>预览并试玩</button>
+          <a class="btn btn-small" id="previewPlayLink" target="_blank" rel="noopener" hidden>打开试玩页 ↗</a>
+          <div id="editActions" class="actions"></div>
+        </div>
+      </div>
+      <div id="releaseNotice" class="notice release-notice" hidden></div>
+      <div class="editor-grid">
+        <div class="stack">
+          <form id="settingsForm" class="card" aria-labelledby="settingsTitle">
+            <div class="card-header"><h2 id="settingsTitle">活动设置</h2></div>
+            <div class="card-body form-stack">
+              <div><label for="activityName">活动名称</label><input id="activityName" type="text" maxlength="100" required placeholder="输入运营侧使用的活动名称"></div>
+              <div class="field-grid">
+                <div><label for="startTime">开始时间</label><input id="startTime" type="datetime-local" step="1" required></div>
+                <div><label for="endTime">结束时间</label><input id="endTime" type="datetime-local" step="1" required></div>
+              </div>
+              <div><label for="timezone">活动时区</label><input id="timezone" type="text" maxlength="100" required placeholder="例如 Europe/London"></div>
+              <div><label for="audienceMode">参与人群</label><select id="audienceMode">
+                <option value="all">全部用户</option><option value="percent">按用户比例分流</option><option value="users">指定用户 ID</option>
+              </select></div>
+              <div id="percentField" hidden><label for="audiencePercent">流量比例（%）</label><input id="audiencePercent" type="number" min="1" max="100" value="10"></div>
+              <div id="usersField" hidden><label for="audienceUsers">用户 ID，每行一个</label><textarea id="audienceUsers" rows="3" placeholder="输入内部用户 ID"></textarea></div>
+              <div class="actions">
+                <button type="submit" class="btn btn-primary" id="saveBtn">保存草稿</button>
+                <button type="button" class="btn" id="clearDraftBtn" hidden>清空草稿</button>
+              </div>
+              <p class="muted" id="saveHint"></p>
+            </div>
+          </form>
+          <details id="aiPanel" class="card disclosure">
+            <summary id="aiTitle">一句话配置</summary>
+            <form class="card-body form-stack" id="promptForm">
+              <label for="promptInput" class="sr-only">一句话需求</label>
+              <p id="promptHint" class="muted" hidden>每次修改一项。先核对草稿，确认更新后才会影响线上。</p>
+              <textarea id="promptInput" rows="4" maxlength="4000" aria-describedby="promptHint" required></textarea>
+              <div class="sample-list" id="promptSamples"></div>
+              <div id="promptFeedback" role="status" class="notice" hidden></div>
+              <div class="actions">
+                <button type="submit" id="runPromptBtn" class="btn">生成草稿</button>
+                <button type="button" id="dismissPromptBtn" class="btn" hidden>返回已有草稿</button>
+              </div>
+            </form>
+          </details>
+        </div>
+        <div class="stack">
+          <section class="card" aria-labelledby="rulesTitle">
+            <div class="card-header"><h2 id="rulesTitle">活动规则</h2><span id="draftStatusTag" class="badge badge-neutral" hidden></span></div>
+            <div class="card-body" id="draftOverview"><p class="muted">生成草稿后查看规则和校验结果。</p></div>
+          </section>
+          <details class="card disclosure" id="technicalDetails">
+            <summary>技术配置</summary>
+            <div class="card-body form-stack">
+              <label for="rawDraftEditor" class="sr-only">配置 JSON</label>
+              <textarea id="rawDraftEditor" class="json-editor" rows="10" spellcheck="false" placeholder="粘贴活动配置 JSON"></textarea>
+              <div class="actions"><button type="button" id="validateEditedJsonBtn" class="btn">重新校验</button></div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="reuseView" aria-labelledby="reuseTitle" hidden>
+      <div class="page-heading"><div><h1 id="reuseTitle" tabindex="-1">活动复用</h1><p class="muted">选择已有活动，生成一场可以独立编辑和上线的新活动。</p></div></div>
+      <form id="cloneForm" class="card">
+        <div class="card-header"><h2>复用来源与目标</h2></div>
+        <div class="card-body form-stack">
+          <fieldset class="reuse-choice" id="reuseMode" aria-describedby="reuseModeHint">
+            <legend>复用方式</legend>
+            <div class="actions">
+              <label><input type="radio" name="reuseMode" value="same" checked>同站点换节点</label>
+              <label><input type="radio" name="reuseMode" value="cross">跨站点复用</label>
+            </div>
+          </fieldset>
+          <p id="reuseModeHint" class="muted"></p>
+          <div class="field-grid three">
+            <div><label for="sourceRegion">源站点</label><select id="sourceRegion" required></select></div>
+            <div><label for="sourceActivity">源活动</label><select id="sourceActivity" required></select></div>
+            <div><label for="cloneRegionSelect">目标站点</label><select id="cloneRegionSelect" required></select></div>
+          </div>
+          <div id="templateField" hidden>
+            <label for="cloneTemplate">新活动模板</label>
+            <textarea id="cloneTemplate" rows="6" maxlength="2000" aria-describedby="cloneTemplateHint" required></textarea>
+            <p class="muted" id="cloneTemplateHint"></p>
+          </div>
+          <div id="cloneError" role="status" class="notice" hidden></div>
+          <div class="actions"><button id="cloneSiteBtn" type="submit" class="btn btn-primary" disabled>生成复用草稿</button></div>
+        </div>
+      </form>
+    </section>
+
+    <section id="detailView" aria-labelledby="detailTitle" hidden>
+      <a class="back-link" id="detailBack" href="#stats">← 返回列表</a>
+      <div class="page-heading">
+        <div><h1 id="detailTitle" tabindex="-1"></h1><div id="detailMeta" class="heading-meta"></div></div>
+        <div id="detailActions" class="actions"></div>
+      </div>
+      <div id="detailContent" class="stack" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <dialog class="card" id="confirmDialog" aria-labelledby="confirmTitle">
+    <form method="dialog">
+      <div class="card-header"><h2 id="confirmTitle"></h2></div>
+      <div class="card-body form-stack">
+        <p id="confirmText"></p>
+        <div class="stack" id="confirmReview" hidden></div>
+        <div class="actions dialog-actions">
+          <button class="btn" id="cancelConfirm" value="cancel" autofocus>取消</button>
+          <button class="btn btn-primary" id="confirmAction" value="confirm">确认</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

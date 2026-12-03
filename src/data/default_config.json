@@ -1,0 +1,152 @@
+{
+  "schema_version": "o4-style-box-1",
+  "activity_id": "gb_yearend_style_quest_2026",
+  "source_prompt": "给英国站年末大促做一个3步穿搭风格测试盲盒，测完风格推荐3件目录单品并开一次大促盲盒，四档奖品：30英镑券、10英镑券、免邮、100积分，每人3次机会、最多中1次，分享结果额外抽1次。",
+  "gameplay": "quiz",
+  "region": "GB",
+  "locales": [
+    "en"
+  ],
+  "default_locale": "en",
+  "time_window": {
+    "start": "2026-11-01T00:00:00+00:00",
+    "end": "2026-12-31T23:59:59+00:00",
+    "timezone": "Europe/London"
+  },
+  "limits": {
+    "per_user_draws": 3,
+    "per_user_wins": 1,
+    "reset_period": "none"
+  },
+  "gameplay_rules": {
+    "share_bonus_draws": 1,
+    "quiz_questions": 3
+  },
+  "tiers": [
+    {
+      "prize_id": "T1_COUPON_30",
+      "probability": 0.01,
+      "stock_total": 30,
+      "reward": {
+        "type": "coupon",
+        "value": 30,
+        "currency": "GBP",
+        "min_spend": 79
+      },
+      "i18n": {
+        "en": {
+          "name": "£30 Style Voucher",
+          "how_to_use": "Auto-applies at checkout on orders £79+ within 7 days."
+        }
+      },
+      "display": {
+        "color": "#B45309",
+        "icon": "crown"
+      }
+    },
+    {
+      "prize_id": "T2_COUPON_10",
+      "probability": 0.05,
+      "stock_total": 150,
+      "reward": {
+        "type": "coupon",
+        "value": 10,
+        "currency": "GBP",
+        "min_spend": 35
+      },
+      "i18n": {
+        "en": {
+          "name": "£10 Party Edit Voucher",
+          "how_to_use": "Apply in your bag on orders £35+ before campaign ends."
+        }
+      },
+      "display": {
+        "color": "#0F766E",
+        "icon": "ticket"
+      }
+    },
+    {
+      "prize_id": "T3_FREESHIP",
+      "probability": 0.2,
+      "stock_total": 800,
+      "reward": {
+        "type": "free_shipping",
+        "value": 1
+      },
+      "i18n": {
+        "en": {
+          "name": "Free Express Shipping Pass",
+          "how_to_use": "Select Express Shipping at checkout to waive delivery fee once."
+        }
+      },
+      "display": {
+        "color": "#1D4ED8",
+        "icon": "truck"
+      }
+    },
+    {
+      "prize_id": "T4_POINTS_100",
+      "probability": 0.3,
+      "stock_total": 3000,
+      "reward": {
+        "type": "points",
+        "value": 100
+      },
+      "i18n": {
+        "en": {
+          "name": "100 Member Style Points",
+          "how_to_use": "Credited instantly; redeem for checkout discounts in My Rewards."
+        }
+      },
+      "display": {
+        "color": "#6D28D9",
+        "icon": "sparkles"
+      }
+    }
+  ],
+  "no_prize": {
+    "i18n": {
+      "en": {
+        "text": "Your Mystery Box holds fresh style inspiration today — explore your curated picks or share your style card for +1 bonus box!"
+      }
+    }
+  },
+  "copy": {
+    "en": {
+      "title": "Year-End Style Quest & Mystery Box",
+      "subtitle": "3 quick style picks → Your curated capsule edit → Unlock a surprise reward",
+      "cta": "Reveal My Style & Open Box",
+      "rules": "Each shopper gets 3 base box opens (up to 1 prize). Sharing your style card grants 1 bonus open (subject to prize stock & win cap). Prizes are strictly drawn by published server probabilities; AI recommendations never guarantee a prize."
+    }
+  },
+  "theme": {
+    "style": "editorial-chic",
+    "primary": "#111827",
+    "secondary": "#D97706",
+    "background": "#FAF7F2",
+    "text": "#111827",
+    "rtl": false,
+    "motifs": [
+      "fashion-card",
+      "gold-foil"
+    ],
+    "font_hint": "Editorial serif display with crisp geometric sans"
+  },
+  "assumptions": [],
+  "ai": {
+    "generated_by": "o4-style-box-system",
+    "editable_fields": [
+      "tiers",
+      "limits",
+      "copy",
+      "theme",
+      "time_window",
+      "gameplay_rules"
+    ],
+    "notes": "Default demonstration configuration for GB Year-End Style Quest."
+  },
+  "compliance": {
+    "show_probabilities": true,
+    "terms_url": "https://example.com/terms/o4-style-quest"
+  }
+}

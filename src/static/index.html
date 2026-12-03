@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Style Quest &amp; Mystery Box | O4</title>
+  <link rel="stylesheet" href="/static/styles.css?v=20261129" />
+</head>
+<body>
+  <header class="topbar">
+    <div id="previewModeBanner" role="status" hidden style="padding:8px 12px; background:#fff3cd; color:#78350f; text-align:center; border-bottom:1px solid #f5d482;" lang="zh-CN">
+      <strong>未上线 · 运营试玩</strong>
+      <span style="display:block; font-size:12px;">按开放状态模拟，试玩结果仅记录在本次预览。</span>
+    </div>
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span data-i18n="brandName">O4 Promo Studio</span>
+      </div>
+      <nav class="nav-pills">
+        <a class="pill-link active" href="/" data-i18n="navConsumer">Consumer View</a>
+        <a class="pill-link" href="/ops" data-i18n="navOps">Ops Workbench</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container-mobile" id="appRoot">
+    <!-- Status bar: user + real-time remaining chances (CX-E03) -->
+    <section class="card status-bar">
+      <div>
+        <span class="muted" data-i18n="playerLabel">Player:</span>
+        <strong id="currentUserLabel">guest_01</strong>
+        <button class="btn-ghost" id="switchUserBtn" type="button" data-i18n="switchBtn" style="padding: 2px 8px; font-size: 11px; margin-left: 4px;">Switch</button>
+      </div>
+      <div class="chances-pill">
+        <span data-i18n="chancesLeft">Chances left</span>
+        <span id="remainingChances">-</span>
+      </div>
+    </section>
+
+    <!-- Activity status banner: not_started / ended (CX-E07) -->
+    <div id="activityClosedBanner" class="alert alert-warn" style="display:none; margin-bottom: 14px;"></div>
+
+    <!-- Hero card (CX-E01): clean region badge + title + single-line flow subtitle + top prize & rules -->
+    <section class="card hero-card" id="heroCard">
+      <div class="hero-badge" id="siteBadge">--</div>
+      <h1 class="hero-title" id="heroTitle">Year-End Style Quest &amp; Mystery Box</h1>
+      <p class="hero-sub" id="heroSub">3 quick style picks → Your curated capsule edit → Unlock a surprise reward</p>
+      <div style="display:flex; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-top:12px;">
+        <span style="font-size:12px; opacity:0.92;" id="topPrizeHint">Loading top prize...</span>
+        <button type="button" class="btn-ghost" id="openRulesModalBtn" data-i18n="rulesBtn" style="background:rgba(255,255,255,0.16); color:#fff; border-color:rgba(255,255,255,0.28);">
+          Odds &amp; Rules
+        </button>
+      </div>
+    </section>
+
+    <!-- Step 1: 3-question style quiz -->
+    <section class="card" id="quizSection">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="margin:0; font-size:16px;" data-i18n="quizHeading">Step 1 · Pick Your Style Vibe</h2>
+        <span class="muted" id="quizStepBadge" data-i18n="quizBadge">3 quick picks</span>
+      </div>
+
+      <div style="margin-top:12px;">
+        <div class="field-label" data-i18n="q1Label">1. What occasion are you shopping for?</div>
+        <div class="quiz-options" data-q="occasion">
+          <button type="button" class="opt-btn selected" data-val="party"><strong data-i18n="q1PartyTitle">Festive Party</strong><span data-i18n="q1PartySub">Statement looks / Evening glam</span></button>
+          <button type="button" class="opt-btn" data-val="work"><strong data-i18n="q1WorkTitle">Daily Commute</strong><span data-i18n="q1WorkSub">Tailored &amp; chic / Everyday staples</span></button>
+          <button type="button" class="opt-btn" data-val="cozy"><strong data-i18n="q1CozyTitle">Cozy Refresh</strong><span data-i18n="q1CozySub">Soft comfort / Warm home mood</span></button>
+          <button type="button" class="opt-btn" data-val="travel"><strong data-i18n="q1TravelTitle">Light Getaway</strong><span data-i18n="q1TravelSub">Resort ease / Active outdoors</span></button>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <div class="field-label" data-i18n="q2Label">2. Which colour palette speaks to you?</div>
+        <div class="quiz-options" data-q="palette">
+          <button type="button" class="opt-btn selected" data-val="neutral"><strong data-i18n="q2NeutralTitle">Minimal Neutrals</strong><span data-i18n="q2NeutralSub">Oatmeal / Ivory / Charcoal</span></button>
+          <button type="button" class="opt-btn" data-val="rich"><strong data-i18n="q2RichTitle">Rich Heritage</strong><span data-i18n="q2RichSub">Burgundy / Forest / Navy</span></button>
+          <button type="button" class="opt-btn" data-val="pastel"><strong data-i18n="q2PastelTitle">Soft Pastels</strong><span data-i18n="q2PastelSub">Lavender / Blush / Mist Blue</span></button>
+          <button type="button" class="opt-btn" data-val="warm"><strong data-i18n="q2WarmTitle">Warm Caramel</strong><span data-i18n="q2WarmSub">Caramel Brown / Mustard</span></button>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <div class="field-label" data-i18n="q3Label">3. Which category do you want to explore first?</div>
+        <div class="quiz-options" data-q="vibe">
+          <button type="button" class="opt-btn selected" data-val="apparel"><strong data-i18n="q3ApparelTitle">Fashion &amp; Shoes</strong><span data-i18n="q3ApparelSub">Dresses / Coats / Accessories</span></button>
+          <button type="button" class="opt-btn" data-val="home"><strong data-i18n="q3HomeTitle">Home Living</strong><span data-i18n="q3HomeSub">Bedding / Scents / Organisers</span></button>
+          <button type="button" class="opt-btn" data-val="active"><strong data-i18n="q3ActiveTitle">Active &amp; Leisure</strong><span data-i18n="q3ActiveSub">Leggings / Camp / Sneakers</span></button>
+          <button type="button" class="opt-btn" data-val="gift"><strong data-i18n="q3GiftTitle">Gift Picks</strong><span data-i18n="q3GiftSub">Top-rated / Gifting favourites</span></button>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="revealStyleBtn" data-i18n="revealBtn" style="margin-top:16px;">
+        Reveal My Style &amp; Unlock Box
+      </button>
+    </section>
+
+    <!-- Step 2 & 3: Style card + catalog picks + mystery box -->
+    <section class="card" id="resultStageCard" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <span class="tag tag-ok" data-i18n="styleCardTag">Your Style Card</span>
+        <button type="button" class="btn-ghost" id="retakeQuizBtn" data-i18n="retakeBtn" style="font-size:12px;">Retake Quiz</button>
+      </div>
+      <h2 id="personaTitle" style="margin:10px 0 4px; font-size:20px;">-</h2>
+      <p id="personaDesc" class="muted" style="margin:0 0 12px; font-size:13px;">-</p>
+
+      <div class="field-label" style="margin-top:8px;" data-i18n="catalogHeading">Curated Picks for You</div>
+      <div id="catalogPicks"></div>
+
+      <hr style="border:none; border-top:1px dashed var(--border); margin:16px 0;" />
+
+      <!-- Mystery box area -->
+      <div style="text-align:center;">
+        <div class="field-label" data-i18n="boxHeading">Step 3 · Open Your Mystery Box</div>
+        <div class="mystery-box" id="mysteryBoxEl" role="button" tabindex="0">
+          <div style="font-size:30px;">🎁</div>
+          <div style="font-size:14px; margin-top:4px;" id="mysteryBoxText">Tap to Open</div>
+        </div>
+        <button type="button" class="btn btn-primary" id="drawBtn">Open Mystery Box</button>
+        <p class="muted" id="drawSubHint" style="margin:8px 0 0;">Uses 1 chance; verified atomically by server</p>
+      </div>
+
+      <!-- Draw outcome / recovery prompt (CX-E04, CX-E05, CX-E06, CX-E09) -->
+      <div id="drawOutcomeBox" style="display:none;"></div>
+
+      <!-- Share bonus button -->
+      <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline btn-sm" id="shareBonusBtn" data-i18n="shareBtn" style="flex:1;">
+          Share Style Card (+1 Bonus Chance)
+        </button>
+      </div>
+      <div id="shareFeedback" class="muted" style="margin-top:6px;"></div>
+    </section>
+
+    <!-- Live prize pool & remaining stock (CX-E02, CX-E08) -->
+    <section class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0; font-size:15px;" data-i18n="poolHeading">Prize Pool &amp; Live Stock</h3>
+        <button type="button" class="btn-ghost" id="refreshLiveBtn" data-i18n="refreshBtn" style="font-size:12px;">Refresh</button>
+      </div>
+      <div id="tierListBox" style="margin-top:8px;"></div>
+    </section>
+
+    <!-- Network fault simulation toggle for demo (CX-E09) -->
+    <details class="card" id="networkDemo" style="font-size:12px;">
+      <summary style="cursor:pointer; font-weight:700;" data-i18n="netSimSummary">Demo Helper: Network Drop Recovery Test (CX-E09)</summary>
+      <p class="muted" style="margin:8px 0;" data-i18n="netSimDesc">
+        When checked, the next box open sends a real request with a unique request_id, then simulates a network drop on response to demonstrate that the UI never fakes a win and safely reconciles the true outcome without double-charging.
+      </p>
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+        <input type="checkbox" id="simulateNetErrChk" style="width:auto;" />
+        <span data-i18n="netSimCheck">Simulate network timeout on next box open</span>
+      </label>
+    </details>
+
+    <footer class="muted" style="text-align:center; padding:8px 4px; font-size:11px;" id="complianceFooter" data-i18n="complianceFooter">
+      Style recommendations are for outfit inspiration only and do not guarantee a prize. All prize odds and stock limits are publicly disclosed and strictly enforced by the server.
+    </footer>
+  </main>
+
+  <!-- Rules & odds modal (CX-E02, CX-E08) -->
+  <div class="modal-backdrop" id="rulesModal">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0; font-size:16px;" data-i18n="rulesModalTitle">Campaign Rules &amp; Prize Odds</h3>
+        <button type="button" class="btn-ghost" id="closeRulesModalBtn" data-i18n="closeBtn">Close</button>
+      </div>
+      <div id="rulesModalBody" style="font-size:13px;"></div>
+    </div>
+  </div>
+
+  <!-- Switch player modal -->
+  <div class="modal-backdrop" id="userModal">
+    <div class="modal-card">
+      <h3 style="margin:0 0 10px; font-size:16px;" data-i18n="userModalTitle">Switch Test Player ID</h3>
+      <p class="muted" data-i18n="userModalDesc">Each user_id tracks its own remaining chances and win cap for testing.</p>
+      <input type="text" id="customUserIdInput" placeholder="e.g. guest_01" />
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button type="button" class="btn btn-dark btn-sm" id="saveUserBtn" data-i18n="confirmBtn" style="flex:1;">Confirm</button>
+        <button type="button" class="btn btn-outline btn-sm" id="cancelUserBtn" data-i18n="cancelBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/consumer.js?v=20261129"></script>
+</body>
+</html>

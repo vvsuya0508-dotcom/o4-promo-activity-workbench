@@ -1,0 +1,174 @@
+{
+  "gameplay": "wheel",
+  "region": "MENA",
+  "locales": [
+    "ar",
+    "en"
+  ],
+  "default_locale": "ar",
+  "time_window": {
+    "start": "2026-11-20T00:00:00+03:00",
+    "end": "2026-12-05T23:59:59+03:00",
+    "timezone": "Asia/Riyadh"
+  },
+  "limits": {
+    "per_user_draws": 3,
+    "per_user_wins": 1,
+    "reset_period": "none"
+  },
+  "gameplay_rules": {},
+  "tiers": [
+    {
+      "prize_id": "T1_COUPON_50",
+      "probability": 0.01,
+      "stock_total": 20,
+      "reward": {
+        "type": "coupon",
+        "value": 50,
+        "currency": "USD",
+        "min_spend": 100
+      },
+      "i18n": {
+        "ar": {
+          "name": "قسيمة بقيمة ٥٠ دولار أمريكي",
+          "how_to_use": "استخدمها عند الدفع لأي طلب بقيمة ١٠٠ دولار أمريكي فأكثر"
+        },
+        "en": {
+          "name": "USD 50 Coupon",
+          "how_to_use": "Use at checkout for any order of USD 100 or more"
+        }
+      }
+    },
+    {
+      "prize_id": "T2_COUPON_15",
+      "probability": 0.05,
+      "stock_total": 150,
+      "reward": {
+        "type": "coupon",
+        "value": 15,
+        "currency": "USD",
+        "min_spend": 30
+      },
+      "i18n": {
+        "ar": {
+          "name": "قسيمة بقيمة ١٥ دولار أمريكي",
+          "how_to_use": "استخدمها عند الدفع لأي طلب بقيمة ٣٠ دولار أمريكي فأكثر"
+        },
+        "en": {
+          "name": "USD 15 Coupon",
+          "how_to_use": "Use at checkout for any order of USD 30 or more"
+        }
+      }
+    },
+    {
+      "prize_id": "T3_FREESHIP",
+      "probability": 0.2,
+      "stock_total": 800,
+      "reward": {
+        "type": "free_shipping",
+        "value": 1
+      },
+      "i18n": {
+        "ar": {
+          "name": "شحن مجاني",
+          "how_to_use": "يُطبَّق تلقائيًا عند الدفع لطلباتك المؤهلة"
+        },
+        "en": {
+          "name": "Free Shipping",
+          "how_to_use": "Automatically applied at checkout for eligible orders"
+        }
+      }
+    },
+    {
+      "prize_id": "T4_POINTS_100",
+      "probability": 0.3,
+      "stock_total": 3000,
+      "reward": {
+        "type": "points",
+        "value": 100
+      },
+      "i18n": {
+        "ar": {
+          "name": "١٠٠ نقطة",
+          "how_to_use": "تُضاف إلى رصيد نقاطك فور الفوز، ويمكن استخدامها في عمليات شراء مستقبلية"
+        },
+        "en": {
+          "name": "100 Points",
+          "how_to_use": "Added to your points balance immediately upon winning; redeemable on future purchases"
+        }
+      }
+    }
+  ],
+  "no_prize": {
+    "i18n": {
+      "ar": {
+        "text": "حظّ سعيد! جرّب مرة أخرى في المرة القادمة — قد تكون لك الفرصة في الدور التالي 🌟"
+      },
+      "en": {
+        "text": "Good luck! Try again next time — your turn might just be around the corner 🌟"
+      }
+    }
+  },
+  "copy": {
+    "ar": {
+      "title": "قرعة نهاية العام السعيدة!",
+      "subtitle": "دور الكرة واربح قسائم، شحن مجاني، ونقاط مكافأة!",
+      "cta": "ابدأ الدوران الآن",
+      "rules": "لكل مستخدم ٣ فرص دوران خلال فترة العرض. يُسمح بالفوز مرة واحدة فقط. تنتهي الحملة في ٥ ديسمبر ٢٠٢٦."
+    },
+    "en": {
+      "title": "Year-End Lucky Spin!",
+      "subtitle": "Spin the wheel and win coupons, free shipping, and bonus points!",
+      "cta": "Start Spinning Now",
+      "rules": "Each user gets 3 spins during the promotion period. Only one win per user. Campaign ends Dec 5, 2026."
+    }
+  },
+  "theme": {
+    "style": "festive",
+    "primary": "#E74C3C",
+    "secondary": "#F39C12",
+    "background": "#FFFFFF",
+    "text": "#2C3E50",
+    "rtl": true,
+    "motifs": [
+      "snowflake",
+      "gift",
+      "star"
+    ],
+    "font_hint": "Noto Naskh Arabic, Inter"
+  },
+  "assumptions": [
+    {
+      "path": "time_window.start",
+      "value": "2026-11-20T00:00:00+03:00",
+      "reason": "需求只给日期，开始时刻按当地零点补全"
+    },
+    {
+      "path": "time_window.end",
+      "value": "2026-12-05T23:59:59+03:00",
+      "reason": "需求只给日期，结束时刻按当地 23:59:59 补全"
+    },
+    {
+      "path": "time_window.timezone",
+      "value": "Asia/Riyadh",
+      "reason": "需求未指定时区，按站点默认时区补全"
+    },
+    {
+      "path": "default_locale",
+      "value": "ar",
+      "reason": "需求列出多种语言但未指定默认语言，按站点主语言补全"
+    },
+    {
+      "path": "tiers[*].probability",
+      "value": "0.01 / 0.05 / 0.2 / 0.3",
+      "reason": "需求未给中奖概率，按头部稀缺的档位模板补全，其余为未中奖"
+    },
+    {
+      "path": "tiers[*].stock_total",
+      "value": "20 / 150 / 800 / 3000",
+      "reason": "需求未给库存，按各档概率与预计参与规模估算"
+    }
+  ],
+  "source_prompt": "给中东与北非站做一个年末大促幸运转盘，四档奖品从高到低依次是：50 美元券、15 美元券、免邮、100 积分，每人整场 3 次机会，最多中 1 次，活动 11 月 20 日至 12 月 5 日，阿拉伯语和英语。",
+  "activity_id": "mena_wheel_2026"
+}
