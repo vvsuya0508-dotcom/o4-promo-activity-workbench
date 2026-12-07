@@ -2,7 +2,14 @@
 
 面向多站点大促的互动活动原型。消费者端提供玩法、奖品信息和异常反馈。运营台支持一句话生成与修改、跨站点与跨节点复用、独立试玩和确认上线。统一发奖服务负责概率、库存、个人次数上限和统计对账。
 
-## 本地体验
+## 在线体验
+
+- [消费者页 · The Style Edit](https://o4-promo-workbench-demo.pebblyglint33.chatgpt.site/) — 做三题获得搭配，换单品、保存搭配卡，再开盒查看库存变化。
+- [运营配置台](https://o4-promo-workbench-demo.pebblyglint33.chatgpt.site/ops.html#config/new) — 用示例需求生成草稿，查看校验和补全，再打开消费者试玩。
+
+在线版使用示例配置规则，库存与操作记录保存在当前浏览器。体验无需登录或填写 API Key，演示奖品不可兑付。
+
+## 本地开发
 
 以 Windows 和 Python 3.12 为例，在仓库根目录运行：
 
