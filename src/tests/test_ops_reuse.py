@@ -141,6 +141,26 @@ def test_cross_site_reuse_still_localizes_target(source_activity):
     assert config["tiers"][0]["reward"]["currency"] == "EUR"
 
 
+def test_mislabeled_saved_activity_is_flagged_and_can_be_copied_to_the_intended_site(source_activity):
+    catalog, live = source_activity
+    name = "荷兰站 · 年末穿搭活动"
+    with pytest.raises(ValueError, match="实际配置为英国站"):
+        catalog.save({"name": name, "config": live["config"], "audience": {"mode": "all"}})
+
+    record = catalog.records[live["id"]]
+    catalog._write({**record, "name": name})
+    original = catalog.detail(live["id"])
+    assert original["release_review"]["issues"][0]["path"] == "name"
+    assert original["region"] == "GB" and original["active_config"]["region"] == "GB"
+    template = catalog.template(live["id"], "NL")
+    assert template.splitlines()[0] == "活动名称：荷兰站 · 年末穿搭活动"
+    clone = catalog.save(catalog.clone(live["id"], "NL", template))
+    assert clone["name"] == name and clone["region"] == "NL" and clone["status"] == "draft"
+    assert clone["config"]["time_window"]["timezone"] == "Europe/Amsterdam"
+    assert clone["config"]["tiers"][0]["reward"]["currency"] == "EUR"
+    assert catalog.detail(live["id"]) == original
+
+
 @pytest.mark.parametrize("source_name", ["英国站浏览器验收", "浏览器验收 · 英国站"])
 def test_cross_site_template_names_the_target_and_keeps_local_clock_values(source_activity, source_name):
     catalog, live = source_activity

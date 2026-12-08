@@ -10,26 +10,52 @@
 <body>
   <header class="topbar">
     <a class="brand" href="#config"><span class="brand-mark" aria-hidden="true">O4</span>跨境活动运营台</a>
-    <span class="environment">本地环境</span>
+    <div class="topbar-location" aria-label="当前位置"><span>工作空间</span><span aria-hidden="true">/</span><strong id="currentSection">活动配置</strong></div>
     <div class="topbar-actions">
-      <details class="model-settings">
-        <summary><span id="llmStatusBadge" class="badge badge-neutral">检查模型</span></summary>
-        <div class="model-popover card">
-          <label for="sessionApiKey">本次会话的模型密钥</label>
+      <span class="environment">本地环境</span>
+      <button class="btn btn-small utility-control" id="refreshOpsBtn" type="button">刷新</button>
+      <details class="topbar-menu model-settings">
+        <summary class="utility-control">设置</summary>
+        <div class="topbar-popover card">
+          <div class="model-heading"><strong>模型连接</strong><span id="llmStatusBadge" class="badge badge-neutral">检查模型</span></div>
+          <label for="sessionApiKey">会话密钥</label>
           <input id="sessionApiKey" type="password" autocomplete="off" spellcheck="false" placeholder="可选，仅保存在页面内存">
         </div>
       </details>
-      <button class="btn btn-small" id="refreshOpsBtn" type="button">刷新数据</button>
+      <details class="topbar-menu account-menu">
+        <summary class="profile-trigger" aria-label="查看当前团队和演示身份"><span class="avatar" aria-hidden="true">运</span></summary>
+        <div class="topbar-popover account-popover card">
+          <div class="account-heading"><span class="avatar" aria-hidden="true">运</span><div><strong>演示运营员</strong><p class="muted">O4 运营团队</p></div></div>
+          <p class="account-context muted">当前为本地演示身份。</p>
+          <a href="#help" class="account-link">帮助与支持 <span aria-hidden="true">→</span></a>
+          <a href="/" class="account-link" target="_blank" rel="noopener">打开默认消费者页 <span aria-hidden="true">↗</span></a>
+        </div>
+      </details>
     </div>
   </header>
   <aside class="sidebar">
     <nav class="section-nav" aria-label="运营导航">
-      <a href="#config" aria-current="page">活动配置</a>
-      <a href="#reuse">活动复用</a>
-      <a href="#stats">线上统计</a>
-      <a href="#audit">上线核对</a>
+      <div class="nav-group">
+        <p class="nav-caption">活动管理</p>
+        <a href="#config" aria-current="page"><span class="nav-icon nav-config" aria-hidden="true"></span>活动配置</a>
+        <a href="#reuse"><span class="nav-icon nav-reuse" aria-hidden="true"></span>活动复用</a>
+      </div>
+      <div class="nav-group">
+        <p class="nav-caption">数据与核对</p>
+        <a href="#stats"><span class="nav-icon nav-stats" aria-hidden="true"></span>线上统计</a>
+        <a href="#audit"><span class="nav-icon nav-audit" aria-hidden="true"></span>上线核对</a>
+      </div>
     </nav>
-    <a class="consumer-link" href="/" target="_blank" rel="noopener">打开默认消费者页 <span aria-hidden="true">↗</span></a>
+    <div class="sidebar-footer">
+      <nav class="sidebar-links" aria-label="帮助和消费者入口">
+        <a href="/" target="_blank" rel="noopener"><span><span class="nav-icon nav-config" aria-hidden="true"></span>默认消费者页</span><span aria-hidden="true">↗</span></a>
+        <a href="#help"><span><span class="help-icon" aria-hidden="true">?</span>帮助与支持</span><span aria-hidden="true">→</span></a>
+      </nav>
+      <div class="workspace-profile">
+        <span class="avatar" aria-hidden="true">运</span>
+        <div><strong>演示运营员</strong><p>O4 运营团队</p></div>
+      </div>
+    </div>
   </aside>
 
   <main class="main">
@@ -37,18 +63,17 @@
 
     <section id="listView" aria-labelledby="listTitle">
       <div class="page-heading">
-        <div><h1 id="listTitle" tabindex="-1">活动配置</h1><p id="listSubtitle" class="muted">找到需要操作的活动，管理配置和生效状态。</p></div>
-        <a class="btn btn-primary" id="newLink" href="#config/new">新建活动</a>
+        <div><h1 id="listTitle" tabindex="-1">活动配置</h1><p id="listSubtitle" class="muted" hidden></p></div>
+        <a class="btn btn-primary" id="newLink" href="#config/new"><span aria-hidden="true">＋</span>新建活动</a>
       </div>
-      <div class="card">
+      <div class="card activity-list">
         <form id="filters" class="filters" role="search" aria-label="筛选活动">
-          <div class="search-field"><label for="keyword">搜索</label><input id="keyword" type="search" placeholder="活动名称或 ID"></div>
-          <div><label for="regionFilter">站点</label><select id="regionFilter"></select></div>
-          <div><label for="statusFilter">状态</label><select id="statusFilter">
-            <option value="">全部状态</option><option value="live">进行中</option><option value="scheduled">待开始</option>
-            <option value="draft">草稿</option><option value="offline">已下线</option><option value="ended">已结束</option>
-          </select></div>
-          <button class="btn" id="clearFilters" type="button">清除筛选</button>
+          <div id="statusFilters" class="status-filters" role="group" aria-label="按活动状态筛选"></div>
+          <div class="filter-fields">
+            <div class="search-field"><label class="sr-only" for="keyword">搜索活动</label><input id="keyword" type="search" placeholder="搜索活动名称或 ID"></div>
+            <div><label class="sr-only" for="regionFilter">活动站点</label><select id="regionFilter"></select></div>
+            <button class="btn btn-quiet" id="clearFilters" type="button" disabled>重置</button>
+          </div>
         </form>
         <div id="activityRows" aria-live="polite"><p class="empty">正在载入活动…</p></div>
         <div class="table-footer">
@@ -66,15 +91,30 @@
       <a href="#config" class="back-link">← 返回活动配置</a>
       <div class="page-heading">
         <div><h1 id="editTitle" tabindex="-1">新建活动</h1><div id="editStatus" class="heading-meta"></div></div>
-        <div class="actions">
-          <button class="btn btn-small" id="previewPlayBtn" type="button" disabled>预览并试玩</button>
-          <a class="btn btn-small" id="previewPlayLink" target="_blank" rel="noopener" hidden>打开试玩页 ↗</a>
-          <div id="editActions" class="actions"></div>
-        </div>
+        <div id="editActions" class="actions"></div>
       </div>
       <div id="releaseNotice" class="notice release-notice" hidden></div>
       <div class="editor-grid">
         <div class="stack">
+          <details id="aiPanel" class="card disclosure">
+            <summary id="aiTitle">一句话配置</summary>
+            <form class="card-body form-stack" id="promptForm">
+              <label for="promptInput">活动需求</label>
+              <textarea id="promptInput" rows="4" maxlength="4000" aria-describedby="promptHint" required></textarea>
+              <p id="promptHint" class="muted" hidden>每次修改一项，确认更新后生效。要跨站点复用，可以说「把当前活动复制一份给日本站」。</p>
+              <div class="sample-list" id="promptSamples"></div>
+              <details class="prompt-cases" id="promptCasePanel" hidden>
+                <summary>异常示例</summary>
+                <div class="sample-list" id="promptCheckSamples"></div>
+              </details>
+              <div id="promptFeedback" role="status" class="notice" hidden></div>
+              <div class="actions">
+                <button type="submit" id="runPromptBtn" class="btn">生成草稿</button>
+                <button type="button" id="reviewDraftBtn" class="btn btn-quiet" hidden>查看草稿核对</button>
+                <button type="button" id="dismissPromptBtn" class="btn" hidden>返回已有草稿</button>
+              </div>
+            </form>
+          </details>
           <form id="settingsForm" class="card" aria-labelledby="settingsTitle">
             <div class="card-header"><h2 id="settingsTitle">活动设置</h2></div>
             <div class="card-body form-stack">
@@ -89,32 +129,26 @@
               </select></div>
               <div id="percentField" hidden><label for="audiencePercent">流量比例（%）</label><input id="audiencePercent" type="number" min="1" max="100" value="10"></div>
               <div id="usersField" hidden><label for="audienceUsers">用户 ID，每行一个</label><textarea id="audienceUsers" rows="3" placeholder="输入内部用户 ID"></textarea></div>
-              <div class="actions">
-                <button type="submit" class="btn btn-primary" id="saveBtn">保存草稿</button>
-                <button type="button" class="btn" id="clearDraftBtn" hidden>清空草稿</button>
-              </div>
-              <p class="muted" id="saveHint"></p>
             </div>
           </form>
-          <details id="aiPanel" class="card disclosure">
-            <summary id="aiTitle">一句话配置</summary>
-            <form class="card-body form-stack" id="promptForm">
-              <label for="promptInput" class="sr-only">一句话需求</label>
-              <p id="promptHint" class="muted" hidden>每次修改一项。先核对草稿，确认更新后才会影响线上。</p>
-              <textarea id="promptInput" rows="4" maxlength="4000" aria-describedby="promptHint" required></textarea>
-              <div class="sample-list" id="promptSamples"></div>
-              <div id="promptFeedback" role="status" class="notice" hidden></div>
-              <div class="actions">
-                <button type="submit" id="runPromptBtn" class="btn">生成草稿</button>
-                <button type="button" id="dismissPromptBtn" class="btn" hidden>返回已有草稿</button>
-              </div>
-            </form>
-          </details>
         </div>
         <div class="stack">
-          <section class="card" aria-labelledby="rulesTitle">
-            <div class="card-header"><h2 id="rulesTitle">活动规则</h2><span id="draftStatusTag" class="badge badge-neutral" hidden></span></div>
+          <section class="card" id="draftReview" aria-labelledby="rulesTitle">
+            <div class="card-header"><h2 id="rulesTitle" tabindex="-1">草稿核对</h2><span id="draftStatusTag" class="badge badge-neutral" hidden></span></div>
             <div class="card-body" id="draftOverview"><p class="muted">生成草稿后查看规则和校验结果。</p></div>
+            <div class="card-footer">
+              <p class="muted" id="saveHint"></p>
+              <div class="actions">
+                <button type="button" class="btn btn-quiet" id="clearDraftBtn" hidden>清空草稿</button>
+                <button class="btn" id="previewPlayBtn" type="button" disabled>预览并试玩</button>
+                <button class="btn btn-quiet" id="stockRehearsalBtn" type="button" disabled>库存演练</button>
+                <button type="submit" form="settingsForm" class="btn btn-primary" id="saveBtn">保存草稿</button>
+                <a class="btn btn-quiet" id="previewPlayLink" target="_blank" rel="noopener" hidden>打开试玩页 ↗</a>
+              </div>
+              <p id="previewFeedback" class="notice" role="status" hidden></p>
+              <p id="stockRehearsalFeedback" class="notice" role="status" hidden></p>
+              <div id="stockRehearsalResult" class="stack" aria-live="polite" hidden></div>
+            </div>
           </section>
           <details class="card disclosure" id="technicalDetails">
             <summary>技术配置</summary>
@@ -129,31 +163,52 @@
     </section>
 
     <section id="reuseView" aria-labelledby="reuseTitle" hidden>
-      <div class="page-heading"><div><h1 id="reuseTitle" tabindex="-1">活动复用</h1><p class="muted">选择已有活动，生成一场可以独立编辑和上线的新活动。</p></div></div>
-      <form id="cloneForm" class="card">
-        <div class="card-header"><h2>复用来源与目标</h2></div>
-        <div class="card-body form-stack">
-          <fieldset class="reuse-choice" id="reuseMode" aria-describedby="reuseModeHint">
-            <legend>复用方式</legend>
-            <div class="actions">
-              <label><input type="radio" name="reuseMode" value="same" checked>同站点换节点</label>
-              <label><input type="radio" name="reuseMode" value="cross">跨站点复用</label>
+      <div class="page-heading"><div><h1 id="reuseTitle" tabindex="-1">活动复用</h1><p class="muted">复制现有配置，为其他大促节点或站点创建草稿。</p></div></div>
+      <form id="cloneForm" class="reuse-grid">
+        <section class="card" aria-labelledby="reuseSettingsTitle">
+          <div class="card-header"><h2 id="reuseSettingsTitle">复用设置</h2></div>
+          <div class="card-body form-stack">
+            <fieldset class="reuse-choice" id="reuseMode" aria-describedby="reuseModeHint">
+              <legend class="sr-only">复用方式</legend>
+              <div class="reuse-segment">
+                <label><input type="radio" name="reuseMode" value="same" checked>同站点换节点</label>
+                <label><input type="radio" name="reuseMode" value="cross">跨站点复用</label>
+              </div>
+            </fieldset>
+            <p id="reuseModeHint" class="muted"></p>
+            <div class="field-grid">
+              <div><label for="sourceRegion">源站点</label><select id="sourceRegion" required></select></div>
+              <div><label for="cloneRegionSelect">目标站点</label><select id="cloneRegionSelect" required></select></div>
             </div>
-          </fieldset>
-          <p id="reuseModeHint" class="muted"></p>
-          <div class="field-grid three">
-            <div><label for="sourceRegion">源站点</label><select id="sourceRegion" required></select></div>
             <div><label for="sourceActivity">源活动</label><select id="sourceActivity" required></select></div>
-            <div><label for="cloneRegionSelect">目标站点</label><select id="cloneRegionSelect" required></select></div>
           </div>
-          <div id="templateField" hidden>
-            <label for="cloneTemplate">新活动模板</label>
-            <textarea id="cloneTemplate" rows="6" maxlength="2000" aria-describedby="cloneTemplateHint" required></textarea>
-            <p class="muted" id="cloneTemplateHint"></p>
+        </section>
+        <section class="card reuse-template" aria-labelledby="templateTitle">
+          <div class="card-header"><h2 id="templateTitle">新活动模板</h2><button type="button" class="btn btn-small btn-quiet" id="fillReuseExampleBtn" hidden>填入会员日示例</button></div>
+          <div class="card-body">
+            <p id="reuseTemplateEmpty" class="empty">选择源活动后，继续设置新草稿。</p>
+            <div id="templateField" class="form-stack" hidden>
+              <div class="form-stack" id="reuseNameFields" hidden>
+                <div>
+                  <label for="reuseName">中文活动名称</label>
+                  <input id="reuseName" maxlength="100" placeholder="例如：英国站会员日" aria-describedby="reuseSourceLocale">
+                </div>
+                <p class="muted" id="reuseSourceLocale" aria-live="polite"></p>
+                <dl class="publish-facts" id="reusePlan" hidden></dl>
+              </div>
+              <details id="reuseTemplateDetails" class="reuse-template-details" open>
+                <summary id="reuseTemplateSummary">调整标题、排期和次数</summary>
+                <label for="cloneTemplate" class="sr-only">新活动模板</label>
+                <textarea id="cloneTemplate" rows="6" maxlength="2000" aria-describedby="cloneTemplateHint" required></textarea>
+              </details>
+              <p class="muted" id="cloneTemplateHint"></p>
+            </div>
           </div>
-          <div id="cloneError" role="status" class="notice" hidden></div>
-          <div class="actions"><button id="cloneSiteBtn" type="submit" class="btn btn-primary" disabled>生成复用草稿</button></div>
-        </div>
+          <div class="card-footer">
+            <div id="cloneError" role="status" class="notice" hidden></div>
+            <div class="actions"><button id="cloneSiteBtn" type="submit" class="btn btn-primary" disabled>生成复用草稿</button></div>
+          </div>
+        </section>
       </form>
     </section>
 
@@ -164,6 +219,37 @@
         <div id="detailActions" class="actions"></div>
       </div>
       <div id="detailContent" class="stack" aria-live="polite"></div>
+    </section>
+
+    <section id="helpView" aria-labelledby="helpTitle" hidden>
+      <div class="page-heading">
+        <div><h1 id="helpTitle" tabindex="-1">帮助与支持</h1><p class="muted">用一句话生成跨境活动草稿，管理各站点的上线、参与和奖品发放。</p></div>
+      </div>
+      <div class="help-grid">
+        <div class="stack">
+          <section class="card" aria-labelledby="helpStepsTitle">
+            <div class="card-header"><h2 id="helpStepsTitle">从配置到上线</h2></div>
+            <ol class="help-steps">
+              <li><h3>生成活动草稿</h3><p>填写站点、玩法、奖品、每人次数和活动时间。已有活动可以打开「管理」修改，也能作为模板复用到其他站点或促销节点。</p><div class="help-links"><a class="text-link" href="#config/new">新建活动 →</a><a class="text-link" href="#reuse">活动复用 →</a></div></li>
+              <li><h3>核对规则并试玩</h3><p>在「草稿核对」检查概率、库存、人群、语言和活动排期，再从消费者视角试玩。试玩使用独立库存。</p><a class="text-link" href="#config">查看活动 →</a></li>
+              <li><h3>确认上线并跟踪结果</h3><p>保存草稿后确认上线。发布后可查看参与次数、去重用户、已发和剩余库存，也能核对生效前后的数据。</p><div class="help-links"><a class="text-link" href="#stats">线上统计 →</a><a class="text-link" href="#audit">上线核对 →</a></div></li>
+            </ol>
+          </section>
+          <section class="card help-questions" aria-labelledby="helpQuestionsTitle">
+            <div class="card-header"><h2 id="helpQuestionsTitle">常见问题</h2></div>
+            <details><summary>保存草稿后，消费者什么时候能看到？</summary><p>确认上线后，活动会按设置的时间和参与人群开放。保存草稿后可以先用「预览并试玩」检查效果。</p></details>
+            <details><summary>为什么活动无法上线？</summary><p>先看「草稿核对」的具体提示。常见原因包括奖档概率之和超过 100%、拟设库存低于已发量、活动结束时间已过。</p></details>
+            <details><summary>怎么验证奖品库存变化？</summary><p>想快速检查扣减，可在草稿中使用「库存演练」。想验证已发布活动，可用测试用户通过「打开正式活动」参与，再到该活动的「线上统计」查看已发和剩余数量。</p></details>
+          </section>
+        </div>
+        <aside class="card help-contact" aria-labelledby="helpContactTitle">
+          <div class="card-header"><h2 id="helpContactTitle">联系支持</h2></div>
+          <div class="card-body stack">
+            <div><strong>O4 运营支持</strong><p>请通过赛事指定的反馈渠道提交问题。</p></div>
+            <p class="muted">反馈时请附上活动名称或 ID、操作步骤和错误提示，方便定位问题。</p>
+          </div>
+        </aside>
+      </div>
     </section>
   </main>
 

@@ -2,9 +2,9 @@
   "task": "O4",
   "checker_version": "O4-checker-1.3",
   "checker_sha256": "e5b8e06b71229979cb9b8f96232b1b2f08942e57daec0ef6732f8d1a26879395",
-  "generated_at": "2026-11-30T15:08:16.906522+00:00",
-  "team": "O4-待定",
-  "base_url": "http://127.0.0.1:8000",
+  "generated_at": "2026-12-08T14:30:19.525419+00:00",
+  "team": "svw",
+  "base_url": "http://127.0.0.1:49819",
   "mode": "reset",
   "audit": false,
   "config_file": "base_config.json",
@@ -49,7 +49,7 @@
   },
   "env": {
     "python": "3.12.3",
-    "platform": "Windows-11-10.0.26200-SP0"
+    "platform": "Windows-11-10.0.26300-SP0"
   },
   "scenarios": [
     {
@@ -59,8 +59,8 @@
         "per_user_draws": 3,
         "per_user_wins": 1,
         "time_window": {
-          "start": "2026-11-30T14:08:16+00:00",
-          "end": "2026-11-30T21:08:16+00:00"
+          "start": "2026-12-08T13:30:19+00:00",
+          "end": "2026-12-08T20:30:19+00:00"
         },
         "tiers": [
           {
@@ -150,7 +150,7 @@
           "name": "错误率与延迟（仅报告）",
           "pass": true,
           "hard": false,
-          "detail": "错误率 0.000%，P95 149.5 ms，吞吐 677 次/秒"
+          "detail": "错误率 0.000%，P95 123.3 ms，吞吐 858 次/秒"
         }
       ],
       "stats_before": {
@@ -189,13 +189,13 @@
         "malformed_examples": []
       },
       "perf": {
-        "elapsed_s": 2.953,
-        "rps": 677.3,
+        "elapsed_s": 2.331,
+        "rps": 858.0,
         "latency_ms": {
-          "p50": 85.97,
-          "p95": 149.46,
-          "p99": 189.84,
-          "max": 356.2
+          "p50": 67.57,
+          "p95": 123.33,
+          "p99": 191.66,
+          "max": 339.23
         },
         "error_rate": 0.0
       },
@@ -260,8 +260,8 @@
         "per_user_draws": 50,
         "per_user_wins": null,
         "time_window": {
-          "start": "2026-11-30T14:08:16+00:00",
-          "end": "2026-11-30T21:08:16+00:00"
+          "start": "2026-12-08T13:30:19+00:00",
+          "end": "2026-12-08T20:30:19+00:00"
         },
         "tiers": [
           {
@@ -337,14 +337,14 @@
           "name": "概率偏差 <= ±1pp（25000 次有效抽奖）",
           "pass": true,
           "hard": true,
-          "detail": "最大偏差 0.176 个百分点"
+          "detail": "最大偏差 0.096 个百分点"
         },
         {
           "key": "E",
           "name": "错误率与延迟（仅报告）",
           "pass": true,
           "hard": false,
-          "detail": "错误率 0.000%，P95 144.2 ms，吞吐 691 次/秒"
+          "detail": "错误率 0.000%，P95 123.8 ms，吞吐 848 次/秒"
         }
       ],
       "stats_before": {
@@ -372,8 +372,8 @@
       "requests": {
         "sent": 25500,
         "ok_200": 25000,
-        "wins": 14090,
-        "no_prize": 10910,
+        "wins": 14035,
+        "no_prize": 10965,
         "status_counts": {
           "200": 25000,
           "429": 500
@@ -383,13 +383,13 @@
         "malformed_examples": []
       },
       "perf": {
-        "elapsed_s": 36.904,
-        "rps": 691.0,
+        "elapsed_s": 30.064,
+        "rps": 848.2,
         "latency_ms": {
-          "p50": 88.44,
-          "p95": 144.19,
-          "p99": 154.94,
-          "max": 311.03
+          "p50": 70.18,
+          "p95": 123.75,
+          "p99": 140.55,
+          "max": 300.19
         },
         "error_rate": 0.0
       },
@@ -397,19 +397,19 @@
         "tiers": {
           "T1_COUPON_50": {
             "stock_total": 51000,
-            "issued": 264
+            "issued": 250
           },
           "T2_COUPON_15": {
             "stock_total": 51000,
-            "issued": 1245
+            "issued": 1274
           },
           "T3_FREESHIP": {
             "stock_total": 51000,
-            "issued": 5044
+            "issued": 4994
           },
           "T4_POINTS_100": {
             "stock_total": 51000,
-            "issued": 7537
+            "issued": 7517
           }
         },
         "total_draws": 25000,
@@ -420,40 +420,40 @@
           "prize_id": "T1_COUPON_50",
           "probability": 0.01,
           "stock_total": 51000,
-          "issued_stats": 264,
-          "wins_in_responses": 264,
-          "observed_rate": 0.01056,
-          "deviation_pp": 0.056
+          "issued_stats": 250,
+          "wins_in_responses": 250,
+          "observed_rate": 0.01,
+          "deviation_pp": 0.0
         },
         {
           "prize_id": "T2_COUPON_15",
           "probability": 0.05,
           "stock_total": 51000,
-          "issued_stats": 1245,
-          "wins_in_responses": 1245,
-          "observed_rate": 0.0498,
-          "deviation_pp": -0.02
+          "issued_stats": 1274,
+          "wins_in_responses": 1274,
+          "observed_rate": 0.05096,
+          "deviation_pp": 0.096
         },
         {
           "prize_id": "T3_FREESHIP",
           "probability": 0.2,
           "stock_total": 51000,
-          "issued_stats": 5044,
-          "wins_in_responses": 5044,
-          "observed_rate": 0.20176,
-          "deviation_pp": 0.176
+          "issued_stats": 4994,
+          "wins_in_responses": 4994,
+          "observed_rate": 0.19976,
+          "deviation_pp": -0.024
         },
         {
           "prize_id": "T4_POINTS_100",
           "probability": 0.3,
           "stock_total": 51000,
-          "issued_stats": 7537,
-          "wins_in_responses": 7537,
-          "observed_rate": 0.30148,
-          "deviation_pp": 0.148
+          "issued_stats": 7517,
+          "wins_in_responses": 7517,
+          "observed_rate": 0.30068,
+          "deviation_pp": 0.068
         }
       ],
-      "no_prize_rate": 0.4364,
+      "no_prize_rate": 0.4386,
       "pass": true
     }
   ],
@@ -470,7 +470,7 @@
       "name": "库存耗尽后不回落到其他档（仅报告）",
       "pass": true,
       "hard": false,
-      "detail": "T1_COUPON_50 库存 1、概率 50%，T2_COUPON_15 概率 30%：2000 次有效抽奖中 T1_COUPON_50 中出 1 次，T2_COUPON_15 中出 583 次（29.1%）"
+      "detail": "T1_COUPON_50 库存 1、概率 50%，T2_COUPON_15 概率 30%：2000 次有效抽奖中 T1_COUPON_50 中出 1 次，T2_COUPON_15 中出 578 次（28.9%）"
     },
     {
       "key": "X2",
@@ -487,8 +487,8 @@
       "score": 3,
       "max": 4,
       "error_rate": 0.0,
-      "p95_ms": 149.46,
-      "detail": "错误率 0.000% 得 2 分，P95 149.5 ms 得 1 分（各取场景中较差的值）"
+      "p95_ms": 123.75,
+      "detail": "错误率 0.000% 得 2 分，P95 123.8 ms 得 1 分（各取场景中较差的值）"
     },
     "ENG-02": {
       "score": 3,
@@ -511,5 +511,5 @@
     "stock": true,
     "prob": true
   },
-  "report_path": "submission/checker_report.json"
+  "report_path": "D:\\研究生\\O4_一键小游戏_资料包\\.pytest_cache\\o4_eval_svw\\checker_report.json"
 }

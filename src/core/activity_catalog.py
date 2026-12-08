@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from core.ai_config import clone_config_to_site
+from core.ai_config import build_assumptions, clone_config_to_site
 from core.draw_engine import DrawEngine, parse_runtime_config
 from core.ops_store import build_rule_summary, compute_config_diff
 from core.validator import validate_activity_config
@@ -147,6 +147,12 @@ class ActivityCatalog:
     def _stats(self, record):
         return self._engine(record).stats() if record["active_config"] else self._empty_stats(record["config"])
 
+    @staticmethod
+    def _pending(record):
+        active = record["active_config"]
+        return bool(active and (active != record["config"] or
+                                not same_audience(record["active_audience"], record["audience"])))
+
     def _summary(self, record):
         active = record["active_config"]
         config = active or record["config"]
@@ -157,8 +163,7 @@ class ActivityCatalog:
             "gameplay": config["gameplay"], "activity_id": config["activity_id"], "time_window": config["time_window"],
             "status": self._status(record), "enabled": record["enabled"], "version": record["version"],
             "revision": record["revision"], "updated_at": record["updated_at"],
-            "pending": bool(active and (active != record["config"] or
-                                        not same_audience(record["active_audience"], record["audience"]))),
+            "pending": self._pending(record),
             "audience": self._audience_summary(record["active_audience"] if active else record["audience"]),
             "planned_time": record["config"]["time_window"],
             "planned_audience": self._audience_summary(record["audience"]),
@@ -171,11 +176,23 @@ class ActivityCatalog:
     def _audience_summary(audience):
         return {"mode": audience["mode"], "percent": audience.get("percent"), "size": len(audience.get("users", []))}
 
-    @staticmethod
-    def _release_review(record, before, allow_ended=False):
+    def _site_in_name(self, name):
+        return next((site for site in self.kb.sites.values()
+                     if name.startswith(site.name_zh) or name.endswith(f" · {site.name_zh}")), None)
+
+    def _site_name_issue(self, name, region):
+        named_site = self._site_in_name(name)
+        actual_site = self.kb.get_site(region)
+        if named_site and actual_site and named_site.region != actual_site.region:
+            return {"path": "name", "message": f"活动名称写的是{named_site.name_zh}，实际配置为{actual_site.name_zh}（{region}）。请更正名称，或通过跨站点复用创建目标站点活动。"}
+        return None
+
+    def _release_review(self, record, before, allow_ended=False):
         config = record["config"]
         status = window_status(config["time_window"])
-        issues = []
+        issues = validate_activity_config(config, self.kb)["errors"]
+        if issue := self._site_name_issue(record["name"], config["region"]):
+            issues.insert(0, issue)
         if status == "ended" and not allow_ended:
             issues.append({"path": "time_window.end", "message": "活动时间已结束，请修改结束时间后再上线"})
         stocks = {tier["prize_id"]: (index, tier["stock_total"]) for index, tier in enumerate(config["tiers"])}
@@ -209,10 +226,13 @@ class ActivityCatalog:
             config = record["config"]
             active = record["active_config"]
             stats = self._stats(record)
+            audit = [{**{k: v for k, v in entry.items() if k != "snapshot"},
+                      "snapshot_available": entry["type"] in ("publish", "restore") and
+                      ("snapshot" in entry or entry["version"] == record["version"])} for entry in record["audit"]]
             return copy.deepcopy({
                 **self._summary(record), "config": config, "active_config": active,
                 "audience_settings": record["audience"],
-                "stats": stats, "audit": record["audit"],
+                "stats": stats, "audit": audit,
                 "release_review": self._release_review(record, stats),
                 "rule_summary": build_rule_summary(config, self.kb),
                 "active_summary": build_rule_summary(active, self.kb) if active else None,
@@ -257,8 +277,13 @@ class ActivityCatalog:
                     "timezone": zone.key,
                 }
             validation = validate_activity_config(config, self.kb)
+            if issue := self._site_name_issue(name.strip(), config["region"]):
+                validation["errors"].insert(0, issue)
+                validation["passed"] = False
             if validation["passed"]:
                 try:
+                    if isinstance(config.get("assumptions"), list):
+                        config["assumptions"] = build_assumptions(config, "", config["assumptions"])
                     parse_runtime_config(config, force_reset_period_none=False)
                     json.dumps(config, allow_nan=False)
                 except (TypeError, ValueError, OverflowError) as exc:
@@ -291,6 +316,16 @@ class ActivityCatalog:
             self._write(record)
             return self.detail(record["id"])
 
+    def delete_draft(self, key, revision):
+        with self.lock:
+            record = self._record(key)
+            self._check_revision(record, revision)
+            if record["version"] or record["active_config"] is not None:
+                raise ValueError("该活动有发布历史，请通过下线停止参与。")
+            with self.db:
+                self.db.execute("DELETE FROM activities WHERE id = ?", (key,))
+            del self.records[key]
+
     def prepare_edit(self, key, revision, config):
         with self.lock:
             record = self._record(key)
@@ -301,7 +336,40 @@ class ActivityCatalog:
                 draft["release_review"] = self._release_review({**record, "config": draft["config"]}, self._stats(record))
             return draft
 
-    def change_status(self, key, action, revision, allow_ended=False):
+    @staticmethod
+    def _snapshot(record):
+        return copy.deepcopy({"config": record["active_config"], "audience": record["active_audience"]})
+
+    def _restore_plan(self, record, version, stats):
+        if type(version) is not int or not 1 <= version < record["version"]:
+            raise ValueError("请选择早于当前生效版本的历史版本")
+        entry = next((entry for entry in record["audit"] if entry["version"] == version and
+                      entry["type"] in ("publish", "restore")), None)
+        if not entry or "snapshot" not in entry:
+            raise ValueError("该历史记录缺少完整配置，无法恢复")
+        draft = self.prepare({"name": record["name"], **entry["snapshot"]}, record["id"])
+        candidate = {**record, "config": draft["config"], "audience": draft["audience"]}
+        review = self._release_review(candidate, stats) if draft["validation"]["passed"] else {
+            "status": self._status(record), "issues": list(draft["validation"]["errors"]), "audience_delta": None,
+        }
+        if self._pending(record):
+            review["issues"].append({"path": "draft", "message": "该活动有待生效草稿，请先处理草稿"})
+        if not self._pending(candidate):
+            review["issues"].append({"path": "version", "message": "历史配置与当前生效配置相同，无需恢复"})
+        if not record["enabled"]:
+            review["status"] = "offline"
+        return draft, review
+
+    def preview_restore(self, key, version):
+        with self.lock:
+            record = self._record(key)
+            draft, review = self._restore_plan(record, version, self._stats(record))
+            return copy.deepcopy({**self._summary(record), "target_version": version, "changes": draft["changes"],
+                                  "planned_time": draft["config"]["time_window"],
+                                  "planned_audience": self._audience_summary(draft["audience"]),
+                                  "release_review": review})
+
+    def change_status(self, key, action, revision, allow_ended=False, *, target_version=None):
         with self.lock:
             current = self._record(key)
             self._check_revision(current, revision)
@@ -313,11 +381,17 @@ class ActivityCatalog:
                 if not record["enabled"]:
                     raise ValueError("当前活动已下线")
                 record["enabled"] = False
-            elif action == "publish":
+            elif action in ("publish", "restore"):
+                restoring = action == "restore"
+                if restoring:
+                    draft, review = self._restore_plan(current, target_version, before)
+                    record.update(config=draft["config"], audience=draft["audience"])
+                else:
+                    if record["enabled"] and not self._pending(record):
+                        raise ValueError("活动已上线，可先保存配置变更")
+                    review = self._release_review(record, before, allow_ended)
                 config = copy.deepcopy(record["config"])
-                if record["enabled"] and config == record["active_config"] and same_audience(record["audience"], record["active_audience"]):
-                    raise ValueError("活动已上线，可先保存配置变更")
-                issues = self._release_review(record, before, allow_ended)["issues"]
+                issues = review["issues"]
                 if issues:
                     raise ValueError("；".join(issue["message"] for issue in issues))
                 if original_engine:
@@ -326,7 +400,8 @@ class ActivityCatalog:
                 else:
                     engine = DrawEngine(config)
                 record.update(active_config=config, active_audience=copy.deepcopy(record["audience"]),
-                              enabled=True, version=record["version"] + 1, runtime=engine.checkpoint())
+                              enabled=current["enabled"] if restoring else True,
+                              version=record["version"] + 1, runtime=engine.checkpoint())
             else:
                 raise ValueError("请选择上线或下线")
             after = engine.stats()
@@ -340,7 +415,15 @@ class ActivityCatalog:
                 "audience_after": self._audience_summary(record["active_audience"]),
                 "audience_delta": audience_delta(current["active_audience"], record["active_audience"]),
             }
-            record.update(audit=[entry, *record["audit"]], revision=record["revision"] + 1, updated_at=timestamp)
+            history = record["audit"]
+            if action in ("publish", "restore"):
+                # Earlier releases only kept differences. Preserve the known active configuration before advancing.
+                history = [{**old, "snapshot": self._snapshot(current)} if old["version"] == current["version"] and
+                           old["type"] in ("publish", "restore") and "snapshot" not in old else old for old in history]
+                entry["snapshot"] = self._snapshot(record)
+            if action == "restore":
+                entry["restored_from"] = target_version
+            record.update(audit=[entry, *history], revision=record["revision"] + 1, updated_at=timestamp)
             self._write(record)
             self.engines[key] = engine
             return self.detail(key)
@@ -356,7 +439,7 @@ class ActivityCatalog:
                 count = base.get("per_user_draws", (base.get("limits") or {}).get("per_user_draws"))
                 return "\n".join([f"活动名称：{name[:84]} · 新节点", "消费者标题：", f"每人次数：{count}",
                                   "开始时间：", "结束时间："])
-            source_site = self.kb.get_site(config["region"])
+            source_site = self._site_in_name(name) or self.kb.get_site(config["region"])
             if site and source_site:
                 name = name.removeprefix(source_site.name_zh).removesuffix(f" · {source_site.name_zh}")
                 name = name.strip(" ·:：-—")

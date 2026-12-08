@@ -1,0 +1,182 @@
+{
+  "items": {
+    "CX-E01": [
+      {
+        "type": "screenshot",
+        "path": "screenshots/consumer_first.png",
+        "note": "首屏说明三步穿搭和可选开盒奖励"
+      }
+    ],
+    "CX-E02": [
+      {
+        "type": "screenshot",
+        "path": "screenshots/consumer_odds.png",
+        "note": "规则弹窗公示各档概率、总名额和剩余数量"
+      }
+    ],
+    "CX-E03": [
+      {
+        "type": "video",
+        "ref": "01:12-01:29",
+        "note": "开盒后剩余次数扣除一回，找回结果时未重复扣减"
+      }
+    ],
+    "CX-E04": [
+      {
+        "type": "screenshot",
+        "path": "screenshots/consumer_win.png",
+        "note": "中奖结果及使用说明"
+      }
+    ],
+    "CX-E05": [
+      {
+        "type": "screenshot",
+        "path": "screenshots/consumer_no_prize.png",
+        "note": "未中奖反馈保留搭配建议"
+      }
+    ],
+    "CX-E06": [
+      {
+        "type": "screenshot",
+        "path": "screenshots/consumer_no_chances.png",
+        "note": "机会用完后按钮禁用并提示"
+      }
+    ],
+    "CX-E07": [
+      {
+        "type": "screenshot",
+        "path": "screenshots/consumer_upcoming.png",
+        "note": "尚未开始的活动状态"
+      },
+      {
+        "type": "screenshot",
+        "path": "screenshots/consumer_ended.png",
+        "note": "已结束的活动状态"
+      }
+    ],
+    "CX-E08": [
+      {
+        "type": "screenshot",
+        "path": "screenshots/consumer_sold_out.png",
+        "note": "发完的奖档显示已抢光"
+      }
+    ],
+    "CX-E09": [
+      {
+        "type": "video",
+        "ref": "01:12-01:29",
+        "note": "模拟响应丢失，找回同一请求的真实中奖结果"
+      }
+    ],
+    "CX-E10": [
+      {
+        "type": "video",
+        "ref": "01:12-01:16",
+        "note": "等待响应时开盒按钮禁用"
+      }
+    ],
+    "CX-E11": [
+      {
+        "type": "video",
+        "ref": "00:43-01:29",
+        "note": "375px 浏览器中完成选择、搭配结果与开盒"
+      }
+    ],
+    "CX-E12": [
+      {
+        "type": "screenshot",
+        "path": "screenshots/consumer_first.png",
+        "note": "参与前文案提示可开盒并列出头奖信息"
+      },
+      {
+        "type": "screenshot",
+        "path": "screenshots/consumer_no_prize.png",
+        "note": "未中奖反馈未承诺发放奖品"
+      }
+    ],
+    "OPS-01": [
+      {
+        "type": "video",
+        "ref": "00:05-00:37",
+        "note": "一句话需求、草稿、独立试玩入口及发布确认"
+      }
+    ],
+    "OPS-02": [
+      {
+        "type": "screenshot",
+        "path": "screenshots/ops_validation.png",
+        "note": "三档概率合计 110% 被拦截"
+      }
+    ],
+    "OPS-03": [
+      {
+        "type": "screenshot",
+        "path": "screenshots/ops_defaults.png",
+        "note": "系统补全字段、当前取值和依据"
+      }
+    ],
+    "OPS-04": [
+      {
+        "type": "screenshot",
+        "path": "screenshots/ops_diff.png",
+        "note": "只修改头奖库存的差异"
+      }
+    ],
+    "OPS-05": [
+      {
+        "type": "video",
+        "ref": "01:57-02:25",
+        "note": "同一参与者保留中奖记录，热更新后剩余次数变为 1"
+      }
+    ],
+    "OPS-06": [
+      {
+        "type": "video",
+        "ref": "02:25-02:35",
+        "note": "确认恢复版本并记录为新版本"
+      }
+    ],
+    "OPS-07": [
+      {
+        "type": "screenshot",
+        "path": "screenshots/ops_reuse.png",
+        "note": "选择生成日本站独立草稿，查看币种、语言、时区"
+      }
+    ],
+    "OPS-08": [
+      {
+        "type": "screenshot",
+        "path": "screenshots/ops_rules.png",
+        "note": "可读规则摘要列出玩法、时间和奖励"
+      }
+    ],
+    "ENG-03": [
+      {
+        "type": "code",
+        "path": "src/core/draw_engine.py",
+        "lines": "226-301",
+        "note": "单进程锁保护次数、库存、发放与请求记录"
+      },
+      {
+        "type": "code",
+        "path": "src/core/activity_catalog.py",
+        "lines": "97-124",
+        "note": "活动目录锁与 SQLite 持久化"
+      }
+    ],
+    "CR-02": [
+      {
+        "type": "video",
+        "ref": "00:56-01:12",
+        "note": "三步得到可调整和保存的穿搭"
+      }
+    ],
+    "CR-03": [
+      {
+        "type": "video",
+        "ref": "02:42-02:49",
+        "note": "展示实际 Checker 运行结果"
+      }
+    ]
+  }
+}

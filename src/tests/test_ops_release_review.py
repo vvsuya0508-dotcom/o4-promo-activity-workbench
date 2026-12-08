@@ -126,3 +126,18 @@ def test_old_revision_cannot_confirm_a_changed_draft(setup_activity):
     with pytest.raises(ValueError, match="活动已被更新"):
         publish(catalog, draft)
     assert catalog.detail(draft["id"])["status"] == "draft"
+
+
+def test_publish_rechecks_copy_safety_of_draft_saved_under_older_rules(setup_activity):
+    catalog, config = setup_activity
+    live = publish(catalog, save(catalog, config))
+    old_draft = deepcopy(catalog.records[live["id"]])
+    old_draft["config"]["no_prize"]["i18n"]["en"]["text"] = "A guaranteed win for everyone."
+    old_draft["revision"] += 1
+    catalog._write(old_draft)
+
+    latest = catalog.detail(live["id"])
+    assert latest["release_review"]["issues"][0]["path"] == "no_prize.i18n.en.text"
+    with pytest.raises(ValueError, match="保证中奖"):
+        publish(catalog, latest)
+    assert catalog.detail(live["id"])["active_config"] == live["active_config"]

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="$lang">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$heading · O4</title>
+  <link rel="stylesheet" href="/static/consumer-notice.css">
+</head>
+<body>
+  <header class="masthead">
+    <span class="wordmark">O4</span>
+    <span class="preview-label">$preview_label</span>
+  </header>
+  <main class="notice" aria-labelledby="notice-heading">
+    <p class="context">$context</p>
+    <h1 id="notice-heading">$heading</h1>
+    <p class="activity"><bdi lang="$title_lang">$title</bdi></p>
+    <p class="summary">$summary</p>
+    <ul class="translations" $translations_hidden>
+      <li lang="en">This gameplay is coming soon.</li>
+      <li lang="ja">このゲームは準備中です。公開までお楽しみに。</li>
+      <li lang="ko">이 게임은 준비 중입니다. 곧 만나요.</li>
+      <li lang="ar" dir="rtl">هذه اللعبة قيد الإعداد. ترقبوا إطلاقها قريبًا.</li>
+      <li lang="es">Este juego estará disponible próximamente.</li>
+      <li lang="pt">Este jogo estará disponível em breve.</li>
+      <li lang="fr">Ce jeu sera bientôt disponible.</li>
+    </ul>
+    <a href="/ops" $return_hidden>返回运营台</a>
+  </main>
+</body>
+</html>

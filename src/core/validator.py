@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import re
+import unicodedata
 from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -22,11 +23,12 @@ TOKEN_RE = re.compile(r"([^.\[\]]+)|\[(\d+)\]")
 WILD_PATH_RE = re.compile(r"^[^.\[\]\s]+(\[(\d+|\*)\])*(\.[^.\[\]\s]+(\[(\d+|\*)\])*)*$")
 CURRENCY_RE = re.compile(r"^[A-Z]{3}$")
 
-# Phrases that promise guaranteed prizes when odds < 1 or stock is finite (Rule 9.5 / CX-E12)
+# All stock in an activity is finite under the configuration schema.
 UNSAFE_PROMISE_RE = re.compile(
-    r"(100%\s*中奖|必中|人人有奖|保证中奖|一定能中|guaranteed\s+win|100%\s+win|everyone\s+wins)",
+    r"(100%\s*中奖|必中|人人有奖|保证中奖|一定能中|\bguaranteed\s+(?:to\s+)?win\b|100%\s*win\b|\beveryone\s+wins\b)",
     re.IGNORECASE,
 )
+PROMISE_NEGATION_RE = re.compile(r"(?:(?:不|不是|不一定|不能|无法)|\b(?:not|no|never)\s+(?:a\s+)?)\s*$", re.IGNORECASE)
 
 
 def _is_int(v: Any) -> bool:
@@ -39,6 +41,13 @@ def _is_num(v: Any) -> bool:
 
 def _nonempty_str(v: Any) -> bool:
     return isinstance(v, str) and v.strip() != ""
+
+
+def _has_unsafe_promise(value: Any) -> bool:
+    if not isinstance(value, str):
+        return False
+    text = unicodedata.normalize("NFKC", value)
+    return any(not PROMISE_NEGATION_RE.search(text[:match.start()]) for match in UNSAFE_PROMISE_RE.finditer(text))
 
 
 def get_by_path(obj: Any, path: str) -> Tuple[bool, Any]:
@@ -175,7 +184,6 @@ def validate_activity_config(
     # Tiers & probabilities
     tiers = cfg.get("tiers")
     total_prob = 0.0
-    has_finite_stock = False
     if not isinstance(tiers, list) or not tiers:
         errors.append({"path": "tiers", "message": "tiers 必须是非空数组"})
         tiers = []
@@ -202,8 +210,6 @@ def validate_activity_config(
             st = t.get("stock_total")
             if not _is_int(st) or st < 0:
                 errors.append({"path": f"tiers[{idx}].stock_total", "message": "stock_total 必须是 >= 0 的整数"})
-            elif st < 100000:
-                has_finite_stock = True
 
             rw = t.get("reward")
             if not isinstance(rw, dict) or rw.get("type") not in REWARD_TYPES or not _is_num(rw.get("value")):
@@ -213,6 +219,8 @@ def validate_activity_config(
                 })
             else:
                 rtype = rw["type"]
+                if rw["value"] < 0:
+                    errors.append({"path": f"tiers[{idx}].reward.value", "message": "奖品面额、价格或数量不能为负数"})
                 cur = rw.get("currency")
                 if rtype in ("coupon", "product"):
                     if not isinstance(cur, str) or not CURRENCY_RE.match(cur):
@@ -236,19 +244,26 @@ def validate_activity_config(
         if total_prob > 1.0 + 1e-9:
             errors.append({
                 "path": "tiers[*].probability",
-                "message": f"各档 probability 之和为 {total_prob:.4f}，超过 1.0（最大允许 1.0）",
+                "message": f"各档中奖概率合计 {total_prob * 100:.12g}%，超过 100%。请调整各档概率，使合计不超过 100%。",
             })
 
-    # Locales used in copy / i18n
+    # Check the language and actual consumer-facing text on each localized surface.
+    localized = [("copy", cfg.get("copy")), ("no_prize.i18n", get_by_path(cfg, "no_prize.i18n")[1])]
+    localized.extend((f"tiers[{idx}].i18n", tier.get("i18n")) for idx, tier in enumerate(tiers) if isinstance(tier, dict))
     used_locales = set()
-    if isinstance(cfg.get("copy"), dict):
-        used_locales |= set(cfg["copy"].keys())
-    for t in tiers:
-        if isinstance(t, dict) and isinstance(t.get("i18n"), dict):
-            used_locales |= set(t["i18n"].keys())
-    no_prize_i18n = get_by_path(cfg, "no_prize.i18n")[1]
-    if isinstance(no_prize_i18n, dict):
-        used_locales |= set(no_prize_i18n.keys())
+    for path, translations in localized:
+        if not isinstance(translations, dict):
+            continue
+        used_locales.update(translations)
+        for locale, fields in translations.items():
+            if not isinstance(fields, dict):
+                continue
+            for field, value in fields.items():
+                if _has_unsafe_promise(value):
+                    errors.append({
+                        "path": f"{path}.{locale}.{field}",
+                        "message": "文案包含保证中奖的承诺。请改成与实际中奖结果一致的说明。",
+                    })
     extra_locales = sorted(used_locales - set(locales))
     if locales and extra_locales:
         errors.append({
@@ -271,18 +286,6 @@ def validate_activity_config(
                         errors.append({"path": f"assumptions[{idx}].{fk}", "message": f"assumptions[{idx}].{fk} 不能为空"})
                 if _nonempty_str(item.get("path")) and not WILD_PATH_RE.match(item["path"]):
                     errors.append({"path": f"assumptions[{idx}].path", "message": f"路径格式不合法：{item['path']}"})
-
-    # Copy safety check (Rule 9.5 / CX-E12)
-    if (total_prob < 1.0 - 1e-6 or has_finite_stock) and isinstance(cfg.get("copy"), dict):
-        for loc, loc_copy in cfg["copy"].items():
-            if not isinstance(loc_copy, dict):
-                continue
-            for ck, cv in loc_copy.items():
-                if isinstance(cv, str) and UNSAFE_PROMISE_RE.search(cv):
-                    errors.append({
-                        "path": f"copy.{loc}.{ck}",
-                        "message": "文案存在“必中/100%中奖”等误导性许诺，违反公平与合规要求",
-                    })
 
     return {
         "passed": len(errors) == 0,

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import uuid
+from pathlib import Path
 from typing import Any, Dict, Optional
 
 from fastapi import FastAPI, Request
@@ -61,23 +62,13 @@ async def _read_json_body(request: Request) -> tuple[Optional[Any], Optional[str
         return None, "请求体必须是 UTF-8 编码的合法 JSON"
 
 
-app.include_router(create_activity_router(kb, INITIAL_CONFIG, ai_service, _read_json_body))
+app.include_router(create_activity_router(
+    kb, INITIAL_CONFIG, ai_service, _read_json_body,
+    static_dir=Path(STATIC_DIR), default_public_activity=engine.get_public_activity,
+))
 
 
 # ----------------------------------------------------------------------------- Consumer UI & Pages
-@app.get("/")
-async def consumer_page():
-    return FileResponse(os.path.join(STATIC_DIR, "index.html"))
-
-
-@app.get("/preview")
-async def consumer_preview_page():
-    return FileResponse(os.path.join(STATIC_DIR, "index.html"), headers={
-        "Referrer-Policy": "no-referrer",
-        "X-Robots-Tag": "noindex, nofollow",
-    })
-
-
 @app.get("/ops")
 async def ops_page():
     return FileResponse(os.path.join(STATIC_DIR, "ops.html"))
@@ -146,6 +137,12 @@ async def api_user_state(user_id: str):
     if not user_id or len(user_id) > 128:
         return JSONResponse(status_code=400, content={"error": "bad_request", "message": "user_id 不合法"})
     return engine.user_state(user_id)
+
+
+@app.get("/api/gameplay/wardrobe")
+async def api_gameplay_wardrobe():
+    fields = ("item_id", "name_en", "name_zh", "color", "price_usd")
+    return {"items": [{field: item[field] for field in fields} for item in kb.catalog]}
 
 
 @app.post("/api/gameplay/match")

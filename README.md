@@ -4,10 +4,15 @@
 
 ## 在线体验
 
-- [消费者页 · The Style Edit](https://o4-promo-workbench-demo.pebblyglint33.chatgpt.site/) — 做三题获得搭配，换单品、保存搭配卡，再开盒查看库存变化。
-- [运营配置台](https://o4-promo-workbench-demo.pebblyglint33.chatgpt.site/ops.html#config/new) — 用示例需求生成草稿，查看校验和补全，再打开消费者试玩。
+- 消费者做三题获得搭配，可换单品、按预算筛选、保存搭配卡，再开盒体验奖励反馈。 [打开消费者页](https://o4-promo-workbench-demo.pebblyglint33.chatgpt.site/)
+- 运营可用一句话生成或修改草稿，核对补全值和差异，再试玩、发布或跨站点复用。 [打开运营配置台](https://o4-promo-workbench-demo.pebblyglint33.chatgpt.site/ops.html#config/new)
+- 2 分 49 秒实操演示覆盖生成、发布、开盒、异常恢复、活动热更新、版本恢复和跨站复用。 [下载演示视频](https://github.com/vvsuya0508-dotcom/o4-promo-activity-workbench/releases/download/demo-2026-12-08/o4-demo.webm) · [查看发布页](https://github.com/vvsuya0508-dotcom/o4-promo-activity-workbench/releases/tag/demo-2026-12-08)
 
 在线版使用示例配置规则，库存与操作记录保存在当前浏览器。体验无需登录或填写 API Key，演示奖品不可兑付。
+
+| 消费者穿搭结果 | 运营草稿核对 |
+| --- | --- |
+| <img src="screenshots/consumer_look.png" width="280" alt="手机端搭配结果"> | <img src="screenshots/ops_diff.png" width="560" alt="运营核对头奖库存变更前后的差异"> |
 
 ## 本地开发
 
@@ -26,7 +31,7 @@ py -3 main.py
 
 ## 设计与验证
 
-- [产品需求](src/docs/PRD.md) 与 [运营台迭代记录](src/docs/ops_iteration_prd.md) 说明了流程、验收用例和迭代依据。
-- 赛题 14 条配置产物通过格式自检。一句话修改的 3 条定向真实模型用例全部通过，具体输入和判定依据见迭代记录。
-- [发奖自测报告](checker_report.json) 对应 [验收配置](base_config.json)。官方 Checker 的概率场景包含 25,000 次有效抽奖。
+- 玩法、运营流程和浏览器验收见 [方案报告](方案报告.md)、[玩法设计卡](design_card.md)与[证据索引](evidence.json)。产品需求及迭代依据见 [PRD](src/docs/PRD.md) 和[运营台迭代记录](src/docs/ops_iteration_prd.md)。
+- 14 条赛题配置由 qwen-plus 重新生成，最终输出和原始模型响应一起归档。逐字段复核覆盖生成、精确修改、跨站复用和异常处理，完整提交自检为 0 错误、0 提示。
+- 官方 Checker 的正式概率场景完成了 25,000 次有效抽奖，严格概率场景完成了 100,000 次。 [发奖自测报告](checker_report.json) · [验收配置](base_config.json)
 - 在 `src` 目录运行 `py -3 -m pytest -q` 可重跑本地回归。真实模型用例需按迭代记录中的步骤单独启用。

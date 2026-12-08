@@ -1,0 +1,11 @@
+{
+  "quiz": "(?:风格|穿搭)\\s*(?:测试|测验|小测|问答|问卷|诊断)|导购(?:测试|测验|问答)?|测试导购|(?:style|outfit)\\s+(?:quiz|test)\\b|スタイル診断|스타일\\s*테스트",
+  "wheel": "转盘|轮盘|\\b(?:prize|lucky)\\s+wheel\\b",
+  "scratch": "刮刮卡|刮奖|\\bscratch\\s+card\\b",
+  "checkin": "签到|\\bcheck[ -]?in\\b",
+  "group_buy": "拼团|团购|\\bgroup\\s+(?:buy|buying)\\b",
+  "mystery_box": "盲盒|开盒|\\bmystery\\s+box\\b",
+  "calendar": "倒数日历|倒计时日历|\\b(?:advent|countdown)\\s+calendar\\b",
+  "assist": "好友助力|邀请[^。；，,！!？?]{0,12}助力|\\bfriend\\s+assist\\b",
+  "quiz_shorthand": "^(?:测试|风格)[。！!]?$|测试(?:活动|玩法|问卷)|(?:做(?:个|一个)?|玩法[:：])\\s*测试(?=$|[，。；,;])"
+}

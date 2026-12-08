@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Three quick choices build a look you can customise, save and share.">
+  <title>The Style Edit</title>
+  <link rel="stylesheet" href="/static/style-edit/style-edit.css">
+  <script src="/static/style-edit/ja.js" defer></script>
+  <script src="/static/style-edit/look.js" defer></script>
+  <script src="/static/style-edit/consumer.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <span class="wordmark" data-text="brand">The Style Edit</span>
+      <div class="chance-counter" aria-live="polite" aria-atomic="true">
+        <span id="remaining">–</span> <span id="chance-label">box opens left</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <p class="notice warning preview-notice" id="preview-notice" hidden data-text="previewNotice">运营试玩 · 库存与次数独立，仅用于验证草稿。</p>
+    <p class="notice language-notice" id="language-notice" lang="en" hidden>The game interface is currently in English.</p>
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 id="hero-title" dir="auto">Build your next look.</h1>
+        <p id="hero-subtitle" dir="auto">Make three picks to build a look you can customise and keep. Open a mystery box if you like.</p>
+        <div class="hero-prize">
+          <span id="top-prize"></span>
+          <button type="button" class="text-button" id="show-rules" data-text="rules">Prize odds &amp; rules</button>
+        </div>
+      </div>
+      <div class="hero-gallery" aria-hidden="true">
+        <div class="hero-shot" style="--x:33.333%;--y:0%"></div>
+        <div class="hero-shot" style="--x:33.333%;--y:66.667%"></div>
+      </div>
+    </section>
+
+    <p id="activity-notice" class="notice warning" role="status" hidden></p>
+
+    <section class="quiz" id="quiz" aria-labelledby="question">
+      <div class="question-head">
+        <div>
+          <p class="progress-label" id="progress-label">Pick 1 of 3</p>
+          <h2 id="question" tabindex="-1">What are you dressing for?</h2>
+          <p id="question-hint" class="question-hint"></p>
+        </div>
+        <div id="progress" class="progress" aria-hidden="true"><i></i><i></i><i></i></div>
+      </div>
+      <ul id="quiz-picks" class="pick-tags" hidden></ul>
+      <div id="choices" class="choices" role="radiogroup" aria-labelledby="question" aria-describedby="question-hint"></div>
+      <div class="quiz-controls">
+        <button type="button" id="back-pick" class="button secondary" data-text="back" hidden>Previous pick</button>
+        <button type="button" id="next-pick" class="button primary" disabled>Choose colours next</button>
+      </div>
+      <p id="quiz-status" class="action-status" role="status" hidden></p>
+      <button type="button" id="return-look" class="text-button" data-text="returnLook" hidden>Back to my look</button>
+    </section>
+
+    <section id="result" class="result" aria-labelledby="look-title" hidden>
+      <article class="look-card">
+        <div class="look-header">
+          <div>
+            <h2 id="look-title" tabindex="-1"></h2>
+            <p id="look-reason"></p>
+          </div>
+          <div class="look-adjustments">
+            <button type="button" class="button secondary" id="another-look" data-text="anotherLook">Try another outfit</button>
+            <button type="button" class="text-button" id="retake" data-text="retake">Edit my picks</button>
+          </div>
+        </div>
+        <ul id="look-picks" class="pick-tags"></ul>
+        <div class="look-cost">
+          <div class="cost-line">
+            <p data-text="lookTotal">Catalogue total · 3 items</p>
+            <strong id="look-total"></strong>
+          </div>
+          <p id="budget-status" class="budget-status" hidden></p>
+          <details class="budget-options" id="budget-options">
+            <summary data-text="budgetOpen">Try a budget</summary>
+            <form id="budget-form" class="budget-form">
+              <div class="budget-field">
+                <label for="budget-limit" data-text="budgetLimit">Maximum for the three items (USD)</label>
+                <input id="budget-limit" type="number" min="0" step="0.01" inputmode="decimal" required>
+              </div>
+              <div class="budget-field">
+                <label for="budget-order" data-text="budgetOrder">Sort by total</label>
+                <select id="budget-order">
+                  <option value="high" data-text="budgetHigh">Highest to lowest</option>
+                  <option value="low" data-text="budgetLow">Lowest to highest</option>
+                </select>
+              </div>
+              <button type="submit" class="button primary" data-text="budgetSearch">Compare outfits</button>
+              <button type="button" class="text-button" id="budget-clear" data-text="budgetClear" hidden>Clear budget</button>
+            </form>
+            <p id="budget-result" class="budget-result" role="status" aria-atomic="true" hidden></p>
+            <div id="budget-choices" hidden></div>
+          </details>
+        </div>
+        <div id="look-products" class="look-products"></div>
+        <div class="swap-feedback" id="swap-feedback" hidden>
+          <p id="swap-status" role="status"></p>
+          <button type="button" class="text-button" id="undo-swap" data-text="undo">Undo swap</button>
+        </div>
+        <div class="look-actions">
+          <a id="save-look" class="button primary" download="the-style-edit.png" aria-disabled="true" data-text="save">Save look card</a>
+          <button type="button" id="retry-card" class="button secondary" data-text="tryAgain" hidden>Try again</button>
+          <button type="button" id="share-look" class="button secondary" hidden>Share look card</button>
+        </div>
+        <p id="card-status" class="action-status" role="status" hidden></p>
+      </article>
+
+      <section class="box-panel" aria-labelledby="box-title">
+        <div class="box-illustration" aria-hidden="true"><span></span></div>
+        <div class="box-copy">
+          <h2 id="box-title" data-text="boxTitle">Optional mystery box</h2>
+          <p id="box-hint">Opening a box uses one chance.</p>
+        </div>
+        <div class="box-actions">
+          <button type="button" id="draw" class="button primary" disabled data-text="openBox">Open box · 1 chance</button>
+          <button type="button" id="box-rules" class="text-button" data-text="rules">Prize odds &amp; rules</button>
+        </div>
+        <div id="draw-result" class="notice" role="status" tabindex="-1" hidden></div>
+      </section>
+    </section>
+
+    <dialog id="rules-dialog" aria-labelledby="rules-heading">
+      <div class="dialog-heading">
+        <h2 id="rules-heading" data-text="rules">Prize odds &amp; rules</h2>
+        <form method="dialog"><button class="button secondary" data-text="close">Close</button></form>
+      </div>
+      <div id="rules-content" aria-live="polite"></div>
+      <button type="button" class="text-button" id="refresh-stock" data-text="refresh">Refresh prize stock</button>
+      <p id="stock-status" class="action-status" role="status" hidden></p>
+    </dialog>
+
+    <details id="demo-tools" class="demo" hidden>
+      <summary>Demo tools / 演示工具</summary>
+      <div class="demo-controls">
+        <a href="/ops">运营配置台</a>
+        <form id="demo-user-form">
+          <label for="demo-user">测试玩家</label>
+          <input id="demo-user" maxlength="128" required>
+          <button class="button secondary">切换</button>
+        </form>
+        <label><input type="checkbox" id="simulate-drop"> 下次开盒模拟响应丢失</label>
+      </div>
+    </details>
+    <footer class="page-footer" data-text="footer">No purchase needed.</footer>
+  </main>
+</body>
+</html>

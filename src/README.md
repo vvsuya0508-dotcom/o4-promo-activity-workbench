@@ -43,6 +43,17 @@ python main.py
 
 ## 运营台评测与回归
 
+在资料包根目录使用已注入凭证的 PowerShell 运行下列命令。将新一轮写入单独的输出目录，核对 14 份配置、日志及活动热更新快照后，再整体替换对应提交文件。
+
+```powershell
+$env:DEEPSEEK_BASE_URL = 'https://dashscope.aliyuncs.com/compatible-mode/v1'
+$env:DEEPSEEK_MODEL = 'qwen-plus'
+py -3 submission/src/scripts/eval_runner.py --inputs 06_需求评测集/inputs.json --out-dir .pytest_cache/o4_new_trial --with-snapshots --workers 4
+py -3 04_本地工具/submission_check.py .pytest_cache/o4_new_trial --inputs 06_需求评测集/inputs.json --eval-only
+```
+
+快照使用同一临时服务，经 `/api/draw` 完成 120 次参与，分别在热更新前后采集 `/api/stats`。按 `--snapshots-only` 可单独复跑已有评测输出对应的快照。
+
 先写“场景、操作、预期、判定依据”，再在改动前跑出基线。修复后复跑原用例，并保留一个容易误判的对照场景。下面这轮用独立的内存目录，名单为测试 ID。库存用例将一个档位的中奖率固定为 100%，每次都能复现已发 1 份的状态。
 
 | 场景 | 通过的证据 | 改动前 | 复测 |
